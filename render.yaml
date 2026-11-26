@@ -1,0 +1,19 @@
+services:
+  # SPORTIQ AI backend — FastAPI + SQLite, DEMO MODE data only.
+  # Free plan: no credit card. The service sleeps after ~15 min idle and
+  # takes ~30-60 s to wake on the first request. The SQLite file lives on
+  # Render's ephemeral disk, so paper-trading history resets on redeploy;
+  # demo candles reseed automatically. The URL is public: anyone with it
+  # can call the API, so never put private data behind it.
+  - type: web
+    name: sportiq-ai-backend
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: pip install -r requirements.txt
+    # Render injects $PORT; the app must bind 0.0.0.0.
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
